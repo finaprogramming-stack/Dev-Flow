@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevFlow | Интерактивная панель управления IT-проектами</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6c63ff;
+            --primary-dark: #554fd8;
+            --secondary: #00bfa6;
+            --dark: #121826;
+            --light: #f8fafd;
+            --gray: #a0aec0;
+            --gray-light: #e2e8f0;
+            --card-bg: #ffffff;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 15px 40px rgba(108, 99, 255, 0.15);
+            --transition: all 0.3s ease;
+            --radius: 12px;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: var(--dark);
+            line-height: 1.6;
+            background-color: var(--light);
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, h5 {
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        section {
+            padding: 80px 0;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 32px;
+            background-color: var(--primary);
+            color: white;
+            border-radius: var(--radius);
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary);
+        }
+
+        .btn-secondary:hover {
+            background-color: #00a892;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        /* Demo Banner */
+        .demo-banner {
+            background: linear-gradient(90deg, #ff6b6b 0%, #ff8e53 100%);
+            color: white;
+            padding: 10px 0;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            position: relative;
+            z-index: 1001;
+        }
+
+        .demo-banner i {
+            margin-right: 8px;
+        }
+
+        /* Header - горизонтальное с иконками */
+        header {
+            background-color: white;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 18px 0;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--dark);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo span {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .logo-icon {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .header-icon {
+            position: relative;
+            color: var(--dark);
+            font-size: 1.2rem;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .header-icon:hover {
+            color: var(--primary);
+        }
+
+        .header-icon-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: var(--secondary);
+            color: white;
+            font-size: 0.7rem;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        /* Hero с калькулятором справа */
+        .hero {
+            padding: 100px 0 60px;
+            background: linear-gradient(135deg, #f8fafd 0%, #f0f4ff 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            display: flex;
+            align-items: center;
+            gap: 60px;
+        }
+
+        .hero-text {
+            flex: 1;
+        }
+
+        .hero-text h1 {
+            font-size: 3.2rem;
+            margin-bottom: 25px;
+            color: var(--dark);
+        }
+
+        .hero-text h1 span {
+            color: var(--primary);
+        }
+
+        .hero-text p {
+            font-size: 1.2rem;
+            color: var(--gray);
+            margin-bottom: 35px;
+            max-width: 600px;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: block;
+            line-height: 1;
+        }
+
+        .stat-text {
+            font-size: 0.9rem;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 5px;
+        }
+
+        .calculator-card {
+            flex: 0 0 420px;
+            background-color: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 35px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .calculator-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+        }
+
+        .calculator-header {
+            margin-bottom: 25px;
+        }
+
+        .calculator-header h3 {
+            font-size: 1.5rem;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .calculator-header p {
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+
+        .calculator-control {
+            margin-bottom: 25px;
+        }
+
+        .calculator-control label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.95rem;
+        }
+
+        .slider-container {
+            position: relative;
+            padding-top: 10px;
+        }
+
+        .slider-value {
+            position: absolute;
+            top: -5px;
+            right: 0;
+            font-weight: 600;
+            color: var(--primary);
+            background-color: rgba(108, 99, 255, 0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .slider {
+            width: 100%;
+            height: 10px;
+            -webkit-appearance: none;
+            appearance: none;
+            background-color: var(--gray-light);
+            border-radius: 5px;
+            outline: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .calculator-features {
+            margin-bottom: 30px;
+        }
+
+        .feature-checkbox {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .feature-checkbox input {
+            margin-right: 12px;
+            width: 20px;
+            height: 20px;
+            accent-color: var(--primary);
+        }
+
+        .feature-checkbox label {
+            font-size: 0.95rem;
+            color: var(--dark);
+            cursor: pointer;
+        }
+
+        .calculator-result {
+            background-color: rgba(108, 99, 255, 0.05);
+            border-radius: var(--radius);
+            padding: 25px;
+            text-align: center;
+            margin-top: 25px;
+            border: 1px solid var(--gray-light);
+        }
+
+        .result-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .result-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1;
+        }
+
+        .result-note {
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-top: 15px;
+            font-style: italic;
+        }
+
+        /* Dashboard Preview */
+        .dashboard-preview {
+            padding: 80px 0;
+            background-color: white;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-subtitle {
+            color: var(--primary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            color: var(--dark);
+        }
+
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .dashboard-text {
+            padding-right: 30px;
+        }
+
+        .dashboard-text h3 {
+            font-size: 1.8rem;
+            color: var(--dark);
+            margin-bottom: 20px;
+        }
+
+        .dashboard-text p {
+            color: var(--gray);
+            margin-bottom: 25px;
+            font-size: 1.05rem;
+        }
+
+        .features-list {
+            margin-top: 30px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            background-color: rgba(108, 99, 255, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 18px;
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        .feature-text h4 {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+
+        .feature-text p {
+            color: var(--gray);
+            font-size: 0.95rem;
+            margin-bottom: 0;
+        }
+
+        .dashboard-visual {
+            position: relative;
+        }
+
+        .dashboard-card {
+            background-color: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--gray-light);
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .dashboard-header h4 {
+            font-size: 1.3rem;
+            color: var(--dark);
+            margin-bottom: 0;
+        }
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background-color: #f8fafd;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-card-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .stat-card-label {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .task-list {
+            margin-top: 20px;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        .task-checkbox {
+            margin-right: 15px;
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-title {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+
+        .task-meta {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .task-status {
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background-color: rgba(0, 191, 166, 0.1);
+            color: var(--secondary);
+        }
+
+        /* Integration Section */
+        .integrations {
+            background-color: #f8fafd;
+            padding: 80px 0;
+        }
+
+        .integrations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .integration-card {
+            background-color: white;
+            border-radius: var(--radius);
+            padding: 35px 30px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            text-align: center;
+            border: 1px solid transparent;
+        }
+
+        .integration-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--primary);
+        }
+
+        .integration-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            color: white;
+            font-size: 1.8rem;
+        }
+
+        .integration-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+
+        .integration-card p {
+            color: var(--gray);
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+        }
+
+        .integration-status {
+            display: inline-block;
+            font-size: 0.85rem;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background-color: rgba(0, 191, 166, 0.1);
+            color: var(--secondary);
+        }
+
+        .status-coming {
+            background-color: rgba(108, 99, 255, 0.1);
+            color: var(--primary);
+        }
+
+        /* Pricing */
+        .pricing {
+            padding: 80px 0;
+            background-color: white;
+        }
+
+        .pricing-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 50px;
+        }
+
+        .pricing-tab {
+            padding: 12px 30px;
+            background-color: white;
+            border: 2px solid var(--gray-light);
+            border-radius: var(--radius);
+            font-weight: 600;
+            color: var(--gray);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .pricing-tab.active {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .pricing-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+        }
+
+        .pricing-card {
+            background-color: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 40px 35px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--gray-light);
+        }
+
+        .pricing-card.popular {
+            border-color: var(--primary);
+            box-shadow: 0 15px 40px rgba(108, 99, 255, 0.15);
+            transform: scale(1.05);
+        }
+
+        .popular-badge {
+            position: absolute;
+            top: 20px;
+            right: -30px;
+            background-color: var(--secondary);
+            color: white;
+            padding: 5px 35px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transform: rotate(45deg);
+        }
+
+        .pricing-header {
+            margin-bottom: 30px;
+        }
+
+        .pricing-header h3 {
+            font-size: 1.5rem;
+            color: var(--dark);
+            margin-bottom: 15px;
+        }
+
+        .pricing-price {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+
+        .pricing-period {
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+
+        .pricing-features {
+            margin-bottom: 35px;
+        }
+
+        .pricing-feature {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+        }
+
+        .pricing-feature i {
+            color: var(--secondary);
+            margin-right: 12px;
+            font-size: 1.1rem;
+        }
+
+        .pricing-feature.disabled {
+            color: var(--gray);
+        }
+
+        .pricing-feature.disabled i {
+            color: var(--gray-light);
+        }
+
+        /* CTA */
+        .cta {
+            padding: 100px 0;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta::before {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            top: -150px;
+            right: -100px;
+        }
+
+        .cta::after {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            bottom: -100px;
+            left: -50px;
+        }
+
+        .cta-content {
+            position: relative;
+            z-index: 1;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .cta h2 {
+            font-size: 2.8rem;
+            margin-bottom: 25px;
+            color: white;
+        }
+
+        .cta p {
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+            opacity: 0.9;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .demo-notice {
+            background-color: rgba(255, 255, 255, 0.15);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-top: 40px;
+            text-align: left;
+            border-left: 4px solid var(--secondary);
+        }
+
+        .demo-notice i {
+            color: var(--secondary);
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 70px 0 30px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 50px;
+        }
+
+        .footer-column h3 {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            color: white;
+        }
+
+        .footer-column p {
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 15px;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: var(--transition);
+            font-size: 0.95rem;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+            padding-left: 5px;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .social-link {
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .social-link:hover {
+            background-color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1100px) {
+            .hero-content {
+                flex-direction: column;
+                gap: 50px;
+            }
+
+            .calculator-card {
+                flex: 0 0 100%;
+                max-width: 500px;
+                margin: 0 auto;
+            }
+
+            .dashboard-container {
+                grid-template-columns: 1fr;
+                gap: 50px;
+            }
+
+            .dashboard-text {
+                padding-right: 0;
+            }
+
+            .pricing-card.popular {
+                transform: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            section {
+                padding: 60px 0;
+            }
+
+            .hero {
+                padding: 80px 0 40px;
+            }
+
+            .hero-text h1 {
+                font-size: 2.5rem;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .hero-stats {
+                flex-direction: column;
+                gap: 30px;
+            }
+
+            .calculator-card {
+                padding: 25px;
+            }
+
+            .dashboard-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .pricing-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .cta h2 {
+                font-size: 2.2rem;
+            }
+
+            .header-actions {
+                gap: 15px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .hero-text h1 {
+                font-size: 2rem;
+            }
+
+            .section-title {
+                font-size: 1.7rem;
+            }
+
+            .calculator-card {
+                padding: 20px;
+            }
+
+            .result-value {
+                font-size: 2rem;
+            }
+
+            .cta {
+                padding: 70px 0;
+            }
+
+            .cta h2 {
+                font-size: 1.8rem;
+            }
+
+            .pricing-tabs {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .pricing-tab {
+                width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Demo Banner -->
+    <div class="demo-banner">
+        <i class="fas fa-code"></i>
+        Демонстрационный проект • Сайт создан для демонстрации навыков веб-разработки
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="container header-container">
+            <a href="#" class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-stream"></i>
+                </div>
+                Dev<span>Flow</span>
+            </a>
+
+            <div class="header-actions">
+                <div class="header-icon">
+                    <i class="fas fa-bell"></i>
+                    <span class="header-icon-badge">3</span>
+                </div>
+                <div class="header-icon">
+                    <i class="fas fa-envelope"></i>
+                    <span class="header-icon-badge">5</span>
+                </div>
+                <div class="user-avatar">
+                    <span>DF</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero with Calculator -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h1>Управляйте IT-проектами <span>эффективнее</span></h1>
+                    <p>DevFlow — это интерактивная платформа для управления разработкой, расчета стоимости проектов и отслеживания прогресса команды в реальном времени.</p>
+
+                    <div class="hero-btns">
+                        <a href="#calculator" class="btn">Рассчитать проект</a>
+                        <a href="#dashboard" class="btn btn-outline">Попробовать демо</a>
+                    </div>
+
+                    <div class="hero-stats">
+                        <div class="stat">
+                            <span class="stat-number">2,500+</span>
+                            <span class="stat-text">Проектов</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">98.7%</span>
+                            <span class="stat-text">Успешных сдач</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">24/7</span>
+                            <span class="stat-text">Поддержка</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="calculator-card" id="calculator">
+                    <div class="calculator-header">
+                        <h3>Калькулятор проекта</h3>
+                        <p>Рассчитайте ориентировочную стоимость разработки вашего проекта</p>
+                    </div>
+
+                    <div class="calculator-control">
+                        <label for="complexity">Сложность проекта</label>
+                        <div class="slider-container">
+                            <span class="slider-value" id="complexityValue">Средняя</span>
+                            <input type="range" min="1" max="5" value="3" class="slider" id="complexity">
+                        </div>
+                    </div>
+
+                    <div class="calculator-control">
+                        <label for="timeline">Срок реализации (месяцев)</label>
+                        <div class="slider-container">
+                            <span class="slider-value" id="timelineValue">6 месяцев</span>
+                            <input type="range" min="1" max="12" value="6" class="slider" id="timeline">
+                        </div>
+                    </div>
+
+                    <div class="calculator-control">
+                        <label for="teamSize">Размер команды</label>
+                        <div class="slider-container">
+                            <span class="slider-value" id="teamSizeValue">5 человек</span>
+                            <input type="range" min="1" max="15" value="5" class="slider" id="teamSize">
+                        </div>
+                    </div>
+
+                    <div class="calculator-features">
+                        <div class="feature-checkbox">
+                            <input type="checkbox" id="design" checked>
+                            <label for="design">Дизайн интерфейса</label>
+                        </div>
+                        <div class="feature-checkbox">
+                            <input type="checkbox" id="backend" checked>
+                            <label for="backend">Backend разработка</label>
+                        </div>
+                        <div class="feature-checkbox">
+                            <input type="checkbox" id="mobile" checked>
+                            <label for="mobile">Мобильное приложение</label>
+                        </div>
+                        <div class="feature-checkbox">
+                            <input type="checkbox" id="testing">
+                            <label for="testing">Тестирование (QA)</label>
+                        </div>
+                        <div class="feature-checkbox">
+                            <input type="checkbox" id="support">
+                            <label for="support">Техническая поддержка</label>
+                        </div>
+                    </div>
+
+                    <div class="calculator-result">
+                        <span class="result-label">Ориентировочная стоимость</span>
+                        <div class="result-value" id="totalCost">₽ 1 250 000</div>
+                        <div class="result-note">* Точная стоимость рассчитывается после обсуждения деталей проекта</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Preview -->
+    <section class="dashboard-preview" id="dashboard">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-subtitle">Панель управления</span>
+                <h2 class="section-title">Интерактивная панель DevFlow</h2>
+            </div>
+
+            <div class="dashboard-container">
+                <div class="dashboard-text">
+                    <h3>Все проекты под контролем в одном интерфейсе</h3>
+                    <p>DevFlow предоставляет полный обзор всех ваших проектов, задач команды и сроков выполнения. Отслеживайте прогресс в реальном времени и принимайте обоснованные решения.</p>
+
+                    <div class="features-list">
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="feature-text">
+                                <h4>Аналитика в реальном времени</h4>
+                                <p>Графики и отчеты, которые обновляются автоматически</p>
+                            </div>
+                        </div>
+
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-tasks"></i>
+                            </div>
+                            <div class="feature-text">
+                                <h4>Управление задачами</h4>
+                                <p>Распределяйте задачи, устанавливайте приоритеты и дедлайны</p>
+                            </div>
+                        </div>
+
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-comments"></i>
+                            </div>
+                            <div class="feature-text">
+                                <h4>Встроенный чат</h4>
+                                <p>Обсуждайте проекты без переключения между приложениями</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-visual">
+                    <div class="dashboard-card">
+                        <div class="dashboard-header">
+                            <h4>Текущие проекты</h4>
+                            <span class="task-status">3 активных</span>
+                        </div>
+
+                        <div class="dashboard-stats">
+                            <div class="stat-card">
+                                <span class="stat-card-value">85%</span>
+                                <span class="stat-card-label">Выполнено</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-card-value">12</span>
+                                <span class="stat-card-label">Задач в работе</span>
+                            </div>
+                        </div>
+
+                        <div class="task-list">
+                            <div class="task-item">
+                                <div class="task-checkbox">
+                                    <input type="checkbox" checked>
+                                </div>
+                                <div class="task-content">
+                                    <div class="task-title">Разработка API</div>
+                                    <div class="task-meta">Срок: до 15.10.2023 • Ответственный: Алексей</div>
+                                </div>
+                            </div>
+
+                            <div class="task-item">
+                                <div class="task-checkbox">
+                                    <input type="checkbox">
+                                </div>
+                                <div class="task-content">
+                                    <div class="task-title">Тестирование мобильного приложения</div>
+                                    <div class="task-meta">Срок: до 20.10.2023 • Ответственный: Мария</div>
+                                </div>
+                            </div>
+
+                            <div class="task-item">
+                                <div class="task-checkbox">
+                                    <input type="checkbox">
+                                </div>
+                                <div class="task-content">
+                                    <div class="task-title">Документация проекта</div>
+                                    <div class="task-meta">Срок: до 25.10.2023 • Ответственный: Дмитрий</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Integrations -->
+    <section class="integrations">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-subtitle">Интеграции</span>
+                <h2 class="section-title">Работает с вашими инструментами</h2>
+            </div>
+
+            <div class="integrations-grid">
+                <div class="integration-card">
+                    <div class="integration-icon">
+                        <i class="fab fa-github"></i>
+                    </div>
+                    <h3>GitHub</h3>
+                    <p>Автоматическая синхронизация репозиториев, пул-реквестов и коммитов</p>
+                    <span class="integration-status status-active">Активна</span>
+                </div>
+
+                <div class="integration-card">
+                    <div class="integration-icon">
+                        <i class="fab fa-slack"></i>
+                    </div>
+                    <h3>Slack</h3>
+                    <p>Уведомления о задачах и статусах проектов прямо в рабочие чаты</p>
+                    <span class="integration-status status-active">Активна</span>
+                </div>
+
+                <div class="integration-card">
+                    <div class="integration-icon">
+                        <i class="fas fa-cloud"></i>
+                    </div>
+                    <h3>AWS</h3>
+                    <p>Мониторинг ресурсов и развертывание приложений напрямую из панели</p>
+                    <span class="integration-status status-active">Активна</span>
+                </div>
+
+                <div class="integration-card">
+                    <div class="integration-icon">
+                        <i class="fab fa-figma"></i>
+                    </div>
+                    <h3>Figma</h3>
+                    <p>Импорт дизайн-макетов и комментариев прямо в задачи разработки</p>
+                    <span class="integration-status status-coming">Скоро</span>
+                </div>
+
+                <div class="integration-card">
+                    <div class="integration-icon">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <h3>Jira</h3>
+                    <p>Двусторонняя синхронизация задач и статусов с Jira Cloud</p>
+                    <span class="integration-status status-active">Активна</span>
+                </div>
+
+                <div class="integration-card">
+                    <div class="integration-icon">
+                        <i class="fab fa-google-drive"></i>
+                    </div>
+                    <h3>Google Drive</h3>
+                    <p>Хранение и управление документами проекта в одном месте</p>
+                    <span class="integration-status status-coming">Скоро</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing -->
+    <section class="pricing">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-subtitle">Тарифы</span>
+                <h2 class="section-title">Выберите подходящий план</h2>
+            </div>
+
+            <div class="pricing-tabs">
+                <div class="pricing-tab active" data-period="monthly">Ежемесячная оплата</div>
+                <div class="pricing-tab" data-period="yearly">Годовая оплата (экономия 20%)</div>
+            </div>
+
+            <div class="pricing-cards">
+                <div class="pricing-card">
+                    <div class="pricing-header">
+                        <h3>Старт</h3>
+                        <div class="pricing-price" data-monthly="₽ 2 900" data-yearly="₽ 27 900">₽ 2 900</div>
+                        <div class="pricing-period" data-monthly="в месяц" data-yearly="в год">в месяц</div>
+                    </div>
+
+                    <div class="pricing-features">
+                        <div class="pricing-feature">
+                            <i class="fas fa-check"></i>
+                            <span>До 3 проектов</span>
+                        </div>
+                        <div class="pricing-feature">
+                            <i class="fas fa-check"></i>
+                            <span>До 5 участников</span>
+                        </div>
+                        <div class="pricing-feature">
+                            <i class="fas fa-check"></i>
+                            <span>10 ГБ хранилища</span>
+                        </div>
+                        <div class="pricing-feature disabled">
+                            <i class="fas fa-times"></i>
+                            <span>Расширенная аналитика</span>
+                        </div>
+                        <div class="pricing-feature disabled">
+                            <i class="fas fa-times"></i>
+                            <span>Интеграция с Jira</span>
+                        </div>
+                    </div>
+
+                    <a href="#" class="btn btn-outline" style="width: 100%;">Начать</a>
+                </div>
+
+                <div class="pricing-card popular">
+                    <div class="popular-badge">Популярный</div>
+                    <div class="pricing-header">
+                        <h3>Профессионал</h3>
+                        <div class="pricing-price" data-monthly="₽ 7 900" data-yearly="₽ 75 900">₽ 7 900</div>
+                        <div class="pricing-period" data-monthly="в месяц" data-yearly="в год">в месяц</div>
+                    </div>
+
+                    <div class="pricing-features">
+                        <div class="pricing-feature">
+                            <i class="fas fa-check"></i>
+                            <span>До 15 проектов</span>
+                        </div>
+                        <div class="pricing-feature">
+                            <i class="fas fa-check"></i>
+                            <span>До 20 участников</span>
+                        </div>
+                        <div class="pricing-feature">
+                            <i class="fas fa-check"></i>
+                            <span>100 ГБ хранилища</span>
+                        </div>
+                        <div class="pricing-feature">
+                            <i class="fas fa-check"></i>
+                            <span>Расширенная аналитика</span>
+                        </div>
+                        <div class="pricing-feature">
+                            <i class="fas fa-check"></i>
+                            <span>Все интеграции</span>
+                        </div>
+                    </div>
+
+                    <a href="#" class="btn" style="width: 100%;">Начать</a>
+                </div>
+
+                <div class="pricing-card">
+                    <div class="pricing-header">
+                        <h3>Команда</h3>
+                        <div class="pricing-price" data-monthly="₽ 15 900" data-yearly="₽ 152 900">₽ 15 900</div>
+                        <div class="pricing-period" data-monthly="в месяц" data-yearly="в год">в месяц</div>
+                    </div>
+
+                    <div class="pricing-features">
+                        <div class="pricing-feature">
+                            <i class="fas fa-check"></i>
+                            <span>Неограниченные проекты</span>
+                        </div>
+                        <div class="pricing-feature">
+                            <i class="fas fa-check"></i>
+                            <span>Неограниченные участники</span>
+                        </div>
+                        <div class="pricing-feature">
+                            <i class="fas fa-check"></i>
+                            <span>500 ГБ хранилища</span>
+                        </div>
+                        <div class="pricing-feature">
+                            <i class="fas fa-check"></i>
+                            <span>Персональный менеджер</span>
+                        </div>
+                        <div class="pricing-feature">
+                            <i class="fas fa-check"></i>
+                            <span>Кастомизация под бизнес</span>
+                        </div>
+                    </div>
+
+                    <a href="#" class="btn btn-outline" style="width: 100%;">Связаться</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta">
+        <div class="container">
+            <div class="cta-content">
+                <h2>Готовы оптимизировать ваши проекты?</h2>
+                <p>Присоединяйтесь к 2,500+ командам, которые уже используют DevFlow для управления IT-разработкой. Начните с бесплатной 14-дневной пробной версии.</p>
+
+                <a href="#" class="btn btn-secondary" style="font-size: 1.1rem; padding: 16px 40px;">Начать бесплатный пробный период</a>
+
+                <div class="demo-notice">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Это демонстрационный проект, созданный для портфолио веб-разработчика. Все функциональности показаны в ознакомительных целях.</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <a href="#" class="logo" style="color: white; margin-bottom: 20px; display: inline-block;">
+                        <div class="logo-icon">
+                            <i class="fas fa-stream"></i>
+                        </div>
+                        Dev<span>Flow</span>
+                    </a>
+                    <p>Интерактивная платформа для управления IT-проектами и командной разработки.</p>
+
+                    <div class="demo-notice" style="background-color: rgba(255, 255, 255, 0.1); border-left-color: #00bfa6; margin-top: 20px;">
+                        <i class="fas fa-code"></i>
+                        <span style="font-size: 0.85rem;">Демонстрационный сайт для портфолио</span>
+                    </div>
+
+                    <div class="social-links">
+                        <a href="#" class="social-link">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="social-link">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                        <a href="#" class="social-link">
+                            <i class="fab fa-github"></i>
+                        </a>
+                        <a href="#" class="social-link">
+                            <i class="fab fa-telegram"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="footer-column">
+                    <h3>Продукт</h3>
+                    <ul class="footer-links">
+                        <li><a href="#calculator">Калькулятор проекта</a></li>
+                        <li><a href="#dashboard">Панель управления</a></li>
+                        <li><a href="#integrations">Интеграции</a></li>
+                        <li><a href="#pricing">Тарифы</a></li>
+                        <li><a href="#">Документация</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-column">
+                    <h3>Компания</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">О нас</a></li>
+                        <li><a href="#">Блог</a></li>
+                        <li><a href="#">Карьера</a></li>
+                        <li><a href="#">Контакты</a></li>
+                        <li><a href="#">Политика конфиденциальности</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-column">
+                    <h3>Контакты</h3>
+                    <p>Техническая поддержка 24/7</p>
+                    <p style="margin-top: 10px;">Email: support@devflow.demo</p>
+                    <p>Телефон: +7 000 000 00 00</p>
+                </div>
+            </div>
+
+            <div class="copyright">
+                <p>&copy; 2025 DevFlow. Все права защищены.</p>
+                <p style="margin-top: 10px; font-size: 0.8rem;">Сайт создан для демонстрации навыков веб-разработки и является частью портфолио</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Calculator functionality
+        const complexitySlider = document.getElementById('complexity');
+        const timelineSlider = document.getElementById('timeline');
+        const teamSizeSlider = document.getElementById('teamSize');
+        const complexityValue = document.getElementById('complexityValue');
+        const timelineValue = document.getElementById('timelineValue');
+        const teamSizeValue = document.getElementById('teamSizeValue');
+        const totalCostElement = document.getElementById('totalCost');
+
+        const checkboxes = document.querySelectorAll('.feature-checkbox input');
+
+        // Complexity labels
+        const complexityLabels = ['Очень простая', 'Простая', 'Средняя', 'Сложная', 'Очень сложная'];
+
+        // Update slider values
+        function updateCalculator() {
+            // Update slider labels
+            complexityValue.textContent = complexityLabels[complexitySlider.value - 1];
+            timelineValue.textContent = `${timelineSlider.value} месяцев`;
+            teamSizeValue.textContent = `${teamSizeSlider.value} ${getPersonWord(teamSizeSlider.value)}`;
+
+            // Calculate cost
+            let baseCost = 0;
+
+            // Complexity multiplier
+            const complexityMultiplier = [0.7, 0.85, 1, 1.3, 1.6];
+            baseCost = 500000 * complexityMultiplier[complexitySlider.value - 1];
+
+            // Timeline multiplier (faster = more expensive)
+            const timelineMultiplier = 1 + (6 - timelineSlider.value) * 0.1;
+            baseCost *= timelineMultiplier;
+
+            // Team size multiplier
+            const teamMultiplier = 1 + (teamSizeSlider.value - 3) * 0.15;
+            baseCost *= teamMultiplier;
+
+            // Add features
+            checkboxes.forEach(checkbox => {
+                if (checkbox.checked) {
+                    if (checkbox.id === 'design') baseCost += 150000;
+                    if (checkbox.id === 'backend') baseCost += 300000;
+                    if (checkbox.id === 'mobile') baseCost += 250000;
+                    if (checkbox.id === 'testing') baseCost += 100000;
+                    if (checkbox.id === 'support') baseCost += 80000;
+                }
+            });
+
+            // Format and display total cost
+            const formattedCost = new Intl.NumberFormat('ru-RU').format(Math.round(baseCost));
+            totalCostElement.textContent = `₽ ${formattedCost}`;
+        }
+
+        // Helper function for person word
+        function getPersonWord(num) {
+            if (num % 10 === 1 && num % 100 !== 11) return 'человек';
+            if ([2, 3, 4].includes(num % 10) && ![12, 13, 14].includes(num % 100)) return 'человека';
+            return 'человек';
+        }
+
+        // Add event listeners
+        complexitySlider.addEventListener('input', updateCalculator);
+        timelineSlider.addEventListener('input', updateCalculator);
+        teamSizeSlider.addEventListener('input', updateCalculator);
+
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', updateCalculator);
+        });
+
+        // Initialize calculator
+        updateCalculator();
+
+        // Pricing tabs
+        const pricingTabs = document.querySelectorAll('.pricing-tab');
+        const pricingPrices = document.querySelectorAll('.pricing-price');
+        const pricingPeriods = document.querySelectorAll('.pricing-period');
+
+        pricingTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active class from all tabs
+                pricingTabs.forEach(t => t.classList.remove('active'));
+
+                // Add active class to clicked tab
+                tab.classList.add('active');
+
+                // Get selected period
+                const period = tab.getAttribute('data-period');
+
+                // Update prices and periods
+                pricingPrices.forEach(price => {
+                    const newPrice = price.getAttribute(`data-${period}`);
+                    price.textContent = newPrice;
+                });
+
+                pricingPeriods.forEach(periodElement => {
+                    const newPeriod = periodElement.getAttribute(`data-${period}`);
+                    periodElement.textContent = newPeriod;
+                });
+            });
+        });
+
+        // Demo notice for buttons
+        const buttons = document.querySelectorAll('.btn, .pricing-tab');
+        buttons.forEach(button => {
+            button.addEventListener('click', (e) => {
+                if (!button.classList.contains('pricing-tab')) {
+                    e.preventDefault();
+                    alert('Это демонстрационный проект. В реальном приложении эта кнопка выполняла бы соответствующее действие.');
+                }
+            });
+        });
+
+        // Task checkboxes
+        const taskCheckboxes = document.querySelectorAll('.task-checkbox input');
+        taskCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const taskItem = this.closest('.task-item');
+                if (this.checked) {
+                    taskItem.style.opacity = '0.6';
+                } else {
+                    taskItem.style.opacity = '1';
+                }
+            });
+        });
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
